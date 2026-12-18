@@ -1,56 +1,143 @@
-\# Mumzworld QA Automation (Python + Playwright + Appium)
+# Mumzworld QA Automation Framework (Web + Mobile)
 
+End-to-end test automation framework for **Mumzworld** built with **Python**, **Pytest**, **Playwright** (web), and **Appium** (Android). Designed using the **Page Object Model (POM)** with shared assertions, environment-based credential management, and **zero `time.sleep()` calls**.
 
+---
 
-Automated end-to-end test suite for \*\*Mumzworld\*\* (UAE store: `https://www.mumzworld.com/en`) built with \*\*Python\*\*, \*\*Pytest\*\*, and \*\*Playwright\*\*, with shared assertion logic structured for \*\*Appium\*\* mobile reuse.
+## Key Features
 
+- **Unified Framework:** Covers both Web (`www.mumzworld.com/en`) and Android (`com.mumzworld.android`) under one Pytest configuration.
+- **Page Object Model (POM):** Clean separation between UI locators/actions (`pages/` for web, `screens/` for mobile) and test logic (`tests/`).
+- **Zero Hardcoded Waits:** Uses Playwright auto-waiting and Appium `WebDriverWait` with `StaleElementReferenceException` retry handling—no `time.sleep()`.
+- **Stable Locators:** Prioritizes `ACCESSIBILITY_ID` (`content-desc`) and `resource-id` verified from live `uiautomator` dumps on React Native Android screens.
+- **Shared Assertions:** Reusable verification helpers in `core/assertions.py` enforce consistent validation across web and mobile flows.
+- **Secure Credential Handling:** All test credentials and device parameters are loaded from `.env` via `config/settings.py` (never committed to Git).
 
+---
 
-\## Project Structure
+## Project Structure
 
 ```text
-
 mumzworld-qa-automation/
-
-├── .env.example          # Environment variable template (no real secrets)
-
-├── .gitignore            # Excludes .env, venv/, cache, and reports/
-
-├── pytest.ini            # Sets pythonpath=. and testpaths=tests
-
-├── requirements.txt      # Pinned Python dependencies
-
 ├── config/
-
-│   └── settings.py       # Centralized configuration loader (.env)
-
+│   └── settings.py          # Loads environment variables & validates credentials
 ├── core/
+│   └── assertions.py        # Shared assertion helpers (sign-in, cart verification)
+├── pages/                   # Web Page Object Model (Playwright)
+├── screens/                 # Mobile Screen Object Model (Appium)
+│   ├── account_screen.py    # Account tab & Sign In flow
+│   ├── cart_screen.py       # Cart verification
+│   ├── home_screen.py       # Search & product listing interactions
+│   └── product_screen.py    # Add to cart & cart navigation
+├── tests/
+│   ├── conftest.py          # Shared Pytest fixtures (Playwright & Appium drivers)
+│   ├── web/                 # Playwright web tests
+│   └── app/                 # Appium Android tests
+│       ├── test_app_smoke.py
+│       ├── test_app_search.py
+│       ├── test_app_signin.py
+│       └── test_app_cart.py
+├── pytest.ini
+├── requirements.txt
+└── .gitignore
+```
 
-│   └── assertions.py     # Shared verification logic for Web \& Mobile
+---
 
-├── pages/                # Web Page Object Model (Playwright)
+## Prerequisites
 
-│   ├── base\_page.py
+- **Python 3.10+** (verified on Python 3.13)
+- **Node.js & Appium 2.x** with the `uiautomator2` driver (for mobile tests)
+- **Android SDK (`adb`)** with **USB Debugging** enabled on a physical device or emulator
+- **Playwright browsers** (`playwright install`)
 
-│   ├── home\_page.py
+---
 
-│   ├── auth\_page.py
+## Setup & Configuration
 
-│   ├── product\_page.py
+### 1. Clone & Install Dependencies
 
-│   └── cart\_page.py
+```bash
+git clone [https://github.com/abhiabhi0753-dev/mumzworld-qa-automation.git](https://github.com/abhiabhi0753-dev/mumzworld-qa-automation.git)
+cd mumzworld-qa-automation
 
-├── screens/              # Mobile Screen Object Model placeholder (Appium)
+python -m venv venv
+venv\Scripts\activate      # Windows
+# source venv/bin/activate   # macOS / Linux
 
-└── tests/
+pip install -r requirements.txt
+playwright install
+```
 
-&#x20;   ├── conftest.py       # Fresh browser context per test + failure screenshots
+### 2. Configure Environment Variables
 
-&#x20;   ├── web/
+Create a `.env` file in the project root (ignored by Git):
 
-&#x20;   │   ├── test\_web\_signin.py  # Flow A1: Sign In
+```env
+MUMZWORLD_BASE_URL=[https://www.mumzworld.com/en](https://www.mumzworld.com/en)
+MUMZWORLD_EMAIL=your_test_email@example.com
+MUMZWORLD_PASSWORD=your_test_password
+MUMZWORLD_SEARCH_TERM=diaper
 
-&#x20;   │   └── test\_web\_cart.py    # Flow A2: Search -> Product -> Add to Cart
+APPIUM_SERVER_URL=[http://127.0.0.1:4723](http://127.0.0.1:4723)
+ANDROID_UDID=db46972d
+APP_PACKAGE=com.mumzworld.android
+APP_ACTIVITY=com.mumzworld.android.MainActivity
+```
 
-&#x20;   └── app/              # Mobile test suites placeholder (Appium)
+---
 
+## Running the Tests
+
+### Web Suite (Playwright)
+
+```bash
+pytest tests/web/ --tb=short -v
+```
+
+### Mobile Suite (Appium Android)
+
+1. Confirm your Android device is connected and authorized:
+   ```bash
+   adb devices
+   ```
+   Ensure the device shows `device` (not `unauthorized`).
+
+2. Start the Appium server in a separate terminal:
+   ```bash
+   appium
+   ```
+
+3. Run the mobile tests:
+   ```bash
+   pytest tests/app/ --tb=short -v
+   ```
+
+### Run Everything with an HTML Report
+
+```bash
+pytest --html=report.html --self-contained-html -v
+```
+
+---
+
+## Test Coverage
+
+### Mobile Suite (Android — `tests/app/`)
+
+| Test File | Test Case | Status | Description |
+| :--- | :--- | :--- | :--- |
+| `test_app_smoke.py` | `test_app_launches` | PASSED | Verifies `com.mumzworld.android` launches cleanly on device. |
+| `test_app_search.py` | `test_app_search_product` | PASSED | Searches for a product term (`diaper`) and verifies results load. |
+| `test_app_signin.py` | `test_app_sign_in` | PASSED | Signs in via `.env` credentials and verifies the account email using `assert_user_signed_in`. |
+| `test_app_cart.py` | `test_app_add_to_cart` | PASSED | Searches for a product, adds it to cart via `add-product-btn`, stops at cart, and validates item via `assert_cart_item_matches`. |
+
+> **Latest mobile run:** `4 passed in 87.28s` on physical Android device (`db46972d`).
+
+---
+
+## Engineering Decisions
+
+- **Handling React Native Animations:** Android screen transitions can throw `StaleElementReferenceException` when querying inputs right after navigation. `WebDriverWait(..., ignored_exceptions=(StaleElementReferenceException,))` paired with atomic find-and-interact callbacks keeps tests stable without `time.sleep()`.
+- **Fail-Fast Configuration:** `Settings.validate_credentials()` raises a clear `ValueError` immediately if `.env` variables are missing, preventing ambiguous login failures.
+- **No Checkout Execution:** Add-to-cart flows intentionally stop at the cart screen to avoid placing real orders in production environments.
