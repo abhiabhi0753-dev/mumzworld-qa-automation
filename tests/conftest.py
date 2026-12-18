@@ -51,6 +51,9 @@ def mobile_driver():
         command_executor=Settings.APPIUM_SERVER_URL,
         options=options,
     )
-    driver.implicitly_wait(10)
+    # Relaunch app before each test so every test starts cleanly on the Home screen
+    driver.terminate_app(Settings.APP_PACKAGE)
+    driver.activate_app(Settings.APP_PACKAGE)
+
     yield driver
     driver.quit()

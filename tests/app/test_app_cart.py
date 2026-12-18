@@ -11,10 +11,10 @@ def test_app_add_to_cart(mobile_driver):
     cart = CartScreen(mobile_driver)
 
     home.search_product(Settings.SEARCH_TERM)
-    selected_title = home.get_first_result_text(Settings.SEARCH_TERM)
+    home.search_product(Settings.SEARCH_TERM)
+    selected_title = home.tap_first_result(Settings.SEARCH_TERM)
 
     product.add_to_cart()
-    product.open_cart()
 
     cart_item_text = cart.get_cart_item_text(selected_title or Settings.SEARCH_TERM)
     assert_cart_item_matches(

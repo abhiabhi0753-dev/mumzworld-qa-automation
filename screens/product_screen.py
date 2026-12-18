@@ -5,7 +5,7 @@ from selenium.webdriver.support import expected_conditions as EC
 
 
 class ProductScreen:
-    ADD_TO_CART_BUTTON = (AppiumBy.ACCESSIBILITY_ID, "add-product-btn")
+    ADD_TO_CART_BUTTON = (AppiumBy.XPATH, "//android.widget.TextView[@text='Add to Cart']")
     CART_TAB = (AppiumBy.ACCESSIBILITY_ID, "Cart")
 
     def __init__(self, driver):

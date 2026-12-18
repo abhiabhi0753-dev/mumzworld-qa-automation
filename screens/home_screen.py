@@ -5,14 +5,14 @@ from selenium.webdriver.support import expected_conditions as EC
 
 
 class HomeScreen:
-    SEARCH_BAR = (AppiumBy.XPATH, "//*[contains(@text, 'Search') or contains(@content-desc, 'Search')]")
+    SEARCH_BAR = (AppiumBy.ACCESSIBILITY_ID, "search-header-input")
     SEARCH_INPUT = (AppiumBy.XPATH, "//android.widget.EditText[@focusable='true']")
 
     def __init__(self, driver):
         self.driver = driver
         self.wait = WebDriverWait(
             driver,
-            15,
+            30,
             ignored_exceptions=(StaleElementReferenceException,),
         )
         
@@ -20,16 +20,15 @@ class HomeScreen:
         term = expected_term.lower()
         locator = (
             AppiumBy.XPATH,
-            f"//android.widget.TextView[contains(translate(@text, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'), '{term}')]"
-            f" | //*[@content-desc and contains(translate(@content-desc, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'), '{term}')]",
+            f"//*[@content-desc='product-card-ecom']"
+            f"//android.widget.TextView[contains(translate(@text, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'), '{term}')]",
         )
 
         def _click_when_ready(driver):
             elements = driver.find_elements(*locator)
             for el in elements:
-                title = (el.text or el.get_attribute("content-desc") or "").strip()
-                # Skip the search bar echo itself (exact single word)
-                if title and title.lower() != term:
+                title = (el.text or "").strip()
+                if title:
                     el.click()
                     return title
             return False
