@@ -27,3 +27,30 @@ def pytest_runtest_makereport(item, call):
     outcome = yield
     rep = outcome.get_result()
     setattr(item, "rep_" + rep.when, rep)
+
+from appium import webdriver as appium_webdriver
+from appium.options.android import UiAutomator2Options
+from config.settings import Settings
+
+
+@pytest.fixture(scope="function")
+def mobile_driver():
+    options = UiAutomator2Options()
+    options.platform_name = "Android"
+    options.automation_name = "UiAutomator2"
+    options.udid = Settings.ANDROID_UDID
+    options.app_package = Settings.APP_PACKAGE
+    options.app_activity = Settings.APP_ACTIVITY
+    options.no_reset = True
+    options.skip_server_installation = True
+    options.set_capability("skipDeviceInitialization", True)
+    options.new_command_timeout = 120
+    options.uiautomator2_server_install_timeout = 60000
+
+    driver = appium_webdriver.Remote(
+        command_executor=Settings.APPIUM_SERVER_URL,
+        options=options,
+    )
+    driver.implicitly_wait(10)
+    yield driver
+    driver.quit()

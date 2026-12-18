@@ -11,6 +11,11 @@ class Settings:
     PASSWORD = os.getenv("MUMZWORLD_PASSWORD")
     SEARCH_TERM = os.getenv("MUMZWORLD_SEARCH_TERM", "diaper")
 
+    APPIUM_SERVER_URL = os.getenv("APPIUM_SERVER_URL", "http://127.0.0.1:4723")
+    ANDROID_UDID = os.getenv("ANDROID_UDID", "db46972d")
+    APP_PACKAGE = os.getenv("APP_PACKAGE", "com.mumzworld.android")
+    APP_ACTIVITY = os.getenv("APP_ACTIVITY", "com.mumzworld.android.MainActivity")
+
     @classmethod
     def validate_credentials(cls):
         if not cls.EMAIL or not cls.PASSWORD:
